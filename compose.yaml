@@ -1,0 +1,31 @@
+# Use postgres/example user/password credentials
+# 起動方法: docker compose up -d
+# 停止方法: docker compose down
+# docker exec -it ps psql -U test -d test
+
+services:
+
+  db:
+    image: postgres:15
+    container_name: ps
+    restart: always
+    # set shared memory limit when using docker compose
+    shm_size: 128mb
+    # or set shared memory limit when deploy via swarm stack
+    #volumes:
+    #  - type: tmpfs
+    #    target: /dev/shm
+    #    tmpfs:
+    #      size: 134217728 # 128*2^20 bytes = 128Mb
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_DB: test
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
