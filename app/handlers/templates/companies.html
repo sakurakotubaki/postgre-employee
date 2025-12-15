@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会社一覧 - 社員管理システム</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 20px; background-color: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1, h2 { color: #333; }
+        nav { background-color: #333; padding: 15px; margin-bottom: 20px; border-radius: 8px; }
+        nav a { color: white; text-decoration: none; margin-right: 20px; padding: 8px 16px; border-radius: 4px; }
+        nav a:hover { background-color: #555; }
+        .card { background-color: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #4a90a4; color: white; }
+        tr:hover { background-color: #f5f5f5; }
+        .btn { display: inline-block; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; font-size: 14px; }
+        .btn-primary { background-color: #4a90a4; color: white; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+        .btn-danger { background-color: #dc3545; color: white; }
+        .mb-3 { margin-bottom: 15px; }
+        .actions { display: flex; gap: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="/">ホーム</a>
+            <a href="/companies">会社</a>
+            <a href="/departments">部門</a>
+            <a href="/employees">社員</a>
+        </nav>
+        <div class="card">
+            <h2>会社一覧</h2>
+            <div class="mb-3">
+                <a href="/companies/new" class="btn btn-primary">新規登録</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>会社コード</th>
+                        <th>会社名</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Companies}}
+                    <tr id="company-{{.ID}}">
+                        <td>{{.ID}}</td>
+                        <td>{{.CompanyCode}}</td>
+                        <td>{{.CompanyName}}</td>
+                        <td class="actions">
+                            <a href="/companies/{{.ID}}/edit" class="btn btn-secondary">編集</a>
+                            <button class="btn btn-danger"
+                                    hx-delete="/companies/{{.ID}}"
+                                    hx-target="#company-{{.ID}}"
+                                    hx-swap="outerHTML"
+                                    hx-confirm="この会社を削除しますか？">削除</button>
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr><td colspan="4">会社が登録されていません</td></tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        document.body.addEventListener('htmx:responseError', function(evt) {
+            alert(evt.detail.xhr.responseText);
+        });
+    </script>
+</body>
+</html>

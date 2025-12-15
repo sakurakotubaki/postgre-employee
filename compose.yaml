@@ -2,6 +2,7 @@
 # 起動方法: docker compose up -d
 # 停止方法: docker compose down
 # docker exec -it ps psql -U test -d test
+# アプリ起動（ローカル）: cd app && go run main.go
 
 services:
 
@@ -23,9 +24,30 @@ services:
       POSTGRES_DB: test
       POSTGRES_USER: test
       POSTGRES_PASSWORD: test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test -d test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   adminer:
     image: adminer
     restart: always
     ports:
       - 8080:8080
+
+  app:
+    build: ./app
+    container_name: employee-app
+    restart: always
+    ports:
+      - 3000:3000
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: test
+      DB_PASSWORD: test
+      DB_NAME: test
